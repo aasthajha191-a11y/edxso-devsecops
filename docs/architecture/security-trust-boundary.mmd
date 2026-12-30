@@ -1,0 +1,34 @@
+flowchart TB
+    %% EDXSO AI Video Ad Generation Studio — Security & Trust Boundary Diagram
+
+    subgraph TB0["TRUST BOUNDARY 0 — Untrusted External Internet"]
+        ATT["Threat Actors / Scrapers /\nAI Browser Agents"]
+        LEGIT["Legitimate Users\n(user_a, user_b, admin)"]
+    end
+
+    subgraph TB1["TRUST BOUNDARY 1 — Public Edge DMZ (edge_net)"]
+        EDGE["Nginx Edge Proxy\nControls: Rate Limiting, UA Block (sim),\nSecurity Headers, Body Cap 1MB,\nBlock /metrics & *.map"]
+        WEBUI["Static Frontend (web)\nAssets: UI Bundle (NO secrets!)\nControls: Strict CSP, Startup URL Validation,\nsessionStorage JWT"]
+    end
+
+    subgraph TB2["TRUST BOUNDARY 2 — Application Tier"]
+        APISVC["FastAPI API (edxso_app)\nThreats: IDOR, JWT Forgery, Brute Force,\nReplay/Double-Charge, Prompt Abuse\nControls: Pinned HS256 JWT, bcrypt(12),\nRBAC, Idempotency-Key, Pydantic extra=forbid,\nRequest-ID Sanitization"]
+    end
+
+    subgraph TB3["TRUST BOUNDARY 3 — Private Internal Network (internal_net: internal=true)"]
+        BROKER["Redis 7 (Authenticated)\nAssets: Task Queue, Rate-Limit Counters\nControls: requirepass, no host port,\nnoeviction policy"]
+        WORKER["Celery Worker (edxso_worker)\nAssets: Job Execution & Billing Trigger\nControls: SELECT ... FOR UPDATE,\nAtomic Debit on COMPLETED Only,\nSingle-Debit Unique Index"]
+        DB[("PostgreSQL 16\nAssets: User Credentials (bcrypt),\nCredit Balances, Immutable Ledger,\nAudit Logs, Job Prompts/Outputs\nControls: FORCE RLS, Least-Privilege Roles,\nAppend-Only Triggers, SECURITY DEFINER Helpers")]
+        OBS["Prometheus + Grafana\nAssets: Operational & Security Telemetry\nControls: 127.0.0.1 bind only,\nNo PII in metric labels"]
+    end
+
+    ATT -->|"T1: Scraping / DoS / Credential Stuffing"| EDGE
+    LEGIT -->|"HTTPS + Bearer JWT"| EDGE
+    EDGE -->|"Static Assets"| WEBUI
+    EDGE -->|"X-Request-ID + X-Real-IP"| APISVC
+    APISVC -->|"T2: Queue Poisoning / Flood"| BROKER
+    APISVC -->|"T3: SQLi / IDOR / Privilege Escalation\n(Mitigated: Parameterized SQL + FORCE RLS)"| DB
+    BROKER -->|"Async Task (job_id, request_id)"| WORKER
+    WORKER -->|"T4: Race Condition / Double Billing\n(Mitigated: Row Lock + Unique Debit Index)"| DB
+    OBS -.->|"Internal Metrics Pull"| APISVC
+    OBS -.->|"Internal Metrics Pull"| WORKER

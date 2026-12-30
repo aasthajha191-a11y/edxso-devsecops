@@ -1,0 +1,45 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Environments & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+secrets/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Testing / coverage / scan outputs
+.pytest_cache/
+.coverage
+htmlcov/
+*.xml
+reports/*.json
+!infra/grafana/provisioning/dashboards/*.json
+
+# Node / frontend
+node_modules/
+web/dist/
+npm-debug.log*
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Docker local volumes / data
+pgdata/
+redisdata/
+grafanadata/
+prometheusdata/

@@ -1,0 +1,48 @@
+flowchart LR
+    %% EDXSO AI Video Ad Generation Studio — System Architecture
+
+    subgraph Client["Client Layer"]
+        U["User Browser\n(Studio SPA)"]
+        EXT["Automated Bot / AI Agent\n(Untrusted Traffic)"]
+    end
+
+    subgraph Edge["Edge Layer (edge_net)"]
+        NGX["Nginx Reverse Proxy\n:8080\n• Rate Limiting (60/12/10 r/m)\n• Security Headers\n• UA Bot Filter (sim)\n• Blocks /metrics & *.map\n• Injects X-Request-ID"]
+    end
+
+    subgraph Frontend["Frontend Static Service (edge_net)"]
+        WEB["web (nginx-alpine)\n:8081 (non-root)\n• Strict CSP (no inline JS)\n• Startup-validated config.js\n• Zero hardcoded localhost"]
+    end
+
+    subgraph Backend["Application Layer (edge_net + internal_net)"]
+        API["FastAPI Backend\n:8000 (non-root, read-only FS)\n• JWT Auth + RBAC\n• Idempotency Keys\n• Credit Reservation Check\n• Structured JSON Logs\n• /metrics (internal)"]
+    end
+
+    subgraph Queue["Broker / State (internal_net)"]
+        REDIS["Redis 7\n:6379 (requirepass, AOF)\n• Celery Broker (db 0)\n• Result Backend (db 1)\n• Sliding-Window Rate Limiter"]
+    end
+
+    subgraph Workers["Async Processing (internal_net)"]
+        WRK["Celery Worker\nconcurrency=4 (non-root)\n• 30-90s Simulated Render\n• SELECT ... FOR UPDATE\n• Atomic Debit ONLY on COMPLETED\n• Metrics :9101"]
+    end
+
+    subgraph Data["Data Layer (internal_net)"]
+        PG["PostgreSQL 16\n:5432\n• users, jobs, credits_ledger, audit_logs\n• FORCE ROW LEVEL SECURITY\n• Least-privilege roles:\n  edxso_app / edxso_worker\n• Append-only Ledger Triggers"]
+    end
+
+    subgraph Obs["Observability (internal_net)"]
+        PROM["Prometheus\n127.0.0.1:9090\n• Scrapes api:8000 & worker:9101\n• 4 Ops + 3 Security Alerts"]
+        GRAF["Grafana\n127.0.0.1:3000\n• Provisioned Ops & Security\n  Dashboard"]
+    end
+
+    U -->|HTTPS / HTTP local| NGX
+    EXT -->|Probes / Scraping| NGX
+    NGX -->|Static UI /| WEB
+    NGX -->|/api/*| API
+    API -->|Rate Limit & Enqueue| REDIS
+    API -->|RLS-scoped SQL\nset_config local| PG
+    REDIS -->|video_generation queue| WRK
+    WRK -->|Atomic Complete & Debit| PG
+    PROM -.->|Scrape /metrics| API
+    PROM -.->|Scrape :9101| WRK
+    GRAF -->|PromQL Queries| PROM

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EDXSO AI Video Ad Studio (Synthetic Demo)</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/config.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <span>EDXSO Video Ad Studio</span>
+      <span class="badge">Synthetic Demo</span>
+    </div>
+    <div id="user-controls" class="user-controls hidden">
+      <span id="user-label"></span>
+      <button id="logout-btn" type="button" class="btn btn-secondary">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="status-banner" class="banner hidden" role="status"></div>
+
+    <!-- Auth Panel -->
+    <section id="auth-section" class="card auth-card">
+      <h1>Sign in to Video Ad Studio</h1>
+      <p class="muted">Local synthetic environment only. Credits are deducted solely when a job reaches <code>COMPLETED</code>.</p>
+      <div class="tabs">
+        <button id="tab-login" type="button" class="tab active">Sign In</button>
+        <button id="tab-register" type="button" class="tab">Create Account</button>
+      </div>
+      <form id="login-form">
+        <label>Email <input id="login-email" type="email" autocomplete="username" required placeholder="user_a@edxso.local" /></label>
+        <label>Password <input id="login-password" type="password" autocomplete="current-password" required /></label>
+        <button type="submit" class="btn btn-primary">Sign In</button>
+      </form>
+      <form id="register-form" class="hidden">
+        <label>Email <input id="reg-email" type="email" autocomplete="email" required /></label>
+        <label>Username <input id="reg-username" type="text" minlength="3" maxlength="32" required placeholder="studio_user" /></label>
+        <label>Password <input id="reg-password" type="password" minlength="10" autocomplete="new-password" required /></label>
+        <button type="submit" class="btn btn-primary">Register (50 synthetic credits)</button>
+      </form>
+    </section>
+
+    <!-- Studio Dashboard -->
+    <section id="studio-section" class="hidden">
+      <div class="metrics-grid">
+        <div class="card metric">
+          <div class="metric-label">Credit Balance</div>
+          <div id="metric-balance" class="metric-value">0</div>
+        </div>
+        <div class="card metric">
+          <div class="metric-label">Reserved (In-Flight)</div>
+          <div id="metric-reserved" class="metric-value">0</div>
+        </div>
+        <div class="card metric">
+          <div class="metric-label">Available to Spend</div>
+          <div id="metric-available" class="metric-value accent">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Generate Video Ad (Simulated 30–90s)</h2>
+        <form id="generate-form" class="stack">
+          <label>
+            Creative Prompt
+            <textarea id="job-prompt" rows="3" minlength="5" maxlength="1000" required
+              placeholder="e.g., Sleek 15-second launch ad for recycled running shoes, upbeat synthwave pacing"></textarea>
+          </label>
+          <div class="row">
+            <label>
+              Aspect Ratio
+              <select id="job-ratio">
+                <option value="16:9">16:9 (Landscape)</option>
+                <option value="9:16">9:16 (Vertical)</option>
+                <option value="1:1">1:1 (Square)</option>
+              </select>
+            </label>
+            <label>
+              Duration
+              <select id="job-duration">
+                <option value="10">10s</option>
+                <option value="15" selected>15s</option>
+                <option value="30">30s</option>
+              </select>
+            </label>
+            <label class="grow">
+              Idempotency Key (auto-generated if blank)
+              <input id="job-idem" type="text" maxlength="64" placeholder="optional-unique-key" />
+            </label>
+          </div>
+          <div class="row align-end">
+            <button type="submit" class="btn btn-primary">Enqueue Generation Job (10 credits on completion)</button>
+            <button id="refresh-btn" type="button" class="btn btn-secondary">Refresh</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>My Jobs</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Job ID</th>
+                <th>Prompt</th>
+                <th>Status</th>
+                <th>Cost / Billed</th>
+                <th>Retries</th>
+                <th>Request ID</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="jobs-tbody">
+              <tr><td colspan="7" class="muted center">No jobs yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Immutable Credit Ledger</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Type</th>
+                <th>Delta</th>
+                <th>Balance After</th>
+                <th>Reason</th>
+                <th>Job ID</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody">
+              <tr><td colspan="6" class="muted center">No ledger entries yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

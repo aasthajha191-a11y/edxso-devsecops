@@ -1,0 +1,130 @@
+:root {
+  --bg: #0c111d;
+  --surface: #141c2f;
+  --border: #243049;
+  --text: #e6ecf8;
+  --muted: #93a4c3;
+  --accent: #38bdf8;
+  --accent-strong: #0284c7;
+  --ok: #22c55e;
+  --warn: #f59e0b;
+  --err: #ef4444;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.9rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background: #090d16;
+}
+.brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 650; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); display: inline-block; }
+.badge {
+  font-size: 0.72rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: #1e293b;
+  color: var(--accent);
+  border: 1px solid var(--border);
+}
+.user-controls { display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem; }
+
+.container { max-width: 1120px; margin: 1.5rem auto; padding: 0 1rem; display: flex; flex-direction: column; gap: 1.25rem; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem;
+}
+.auth-card { max-width: 460px; margin: 3rem auto; width: 100%; }
+h1, h2 { margin-top: 0; }
+h1 { font-size: 1.4rem; }
+h2 { font-size: 1.05rem; margin-bottom: 0.9rem; }
+.muted { color: var(--muted); font-size: 0.88rem; }
+.center { text-align: center; }
+.hidden { display: none !important; }
+
+.tabs { display: flex; gap: 0.5rem; margin: 1rem 0; }
+.tab {
+  flex: 1;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.tab.active { background: #1c2841; color: var(--text); border-color: var(--accent); }
+
+form { display: flex; flex-direction: column; gap: 0.85rem; }
+.row { display: flex; gap: 0.85rem; flex-wrap: wrap; }
+.grow { flex: 1; min-width: 220px; }
+.align-end { align-items: center; }
+label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.85rem; color: var(--muted); }
+input, select, textarea {
+  background: #0b1220;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+}
+input:focus, select:focus, textarea:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+
+.btn {
+  padding: 0.55rem 0.95rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+.btn-primary { background: var(--accent-strong); color: #fff; }
+.btn-primary:hover { background: #0369a1; }
+.btn-secondary { background: transparent; color: var(--text); border-color: var(--border); }
+.btn-sm { padding: 0.25rem 0.55rem; font-size: 0.78rem; }
+
+.metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+.metric-label { color: var(--muted); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.metric-value { font-size: 2rem; font-weight: 700; margin-top: 0.25rem; }
+.metric-value.accent { color: var(--accent); }
+
+.banner {
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #162238;
+  font-size: 0.9rem;
+}
+.banner.error { border-color: var(--err); color: #fecaca; background: #2c1317; }
+.banner.ok { border-color: var(--ok); color: #bbf7d0; background: #10261b; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+th, td { text-align: left; padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+
+.pill {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+}
+.pill.QUEUED { color: var(--accent); }
+.pill.PROCESSING { color: var(--warn); }
+.pill.COMPLETED { color: var(--ok); }
+.pill.FAILED, .pill.CANCELLED { color: var(--err); }

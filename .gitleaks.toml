@@ -1,0 +1,43 @@
+# Gitleaks configuration for edxso-devsecops-assignment
+# Extends the default built-in ruleset with project-specific secret patterns.
+
+title = "EDXSO DevSecOps Assignment Secret Scan Config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "edxso-jwt-secret-assignment"
+description = "Hardcoded JWT_SECRET_KEY value (non-placeholder)"
+regex = '''(?i)JWT_SECRET_KEY\s*[:=]\s*["']?(?!CHANGE_ME|YOUR_|<|\$\{)[A-Za-z0-9_\-/+=]{16,}["']?'''
+severity = "HIGH"
+tags = ["secret", "jwt"]
+
+[[rules]]
+id = "edxso-postgres-uri-with-password"
+description = "PostgreSQL connection URI containing a non-placeholder literal password"
+regex = '''postgresql(?:\+\w+)?://[^:\s]+:(?!CHANGE_ME|\$\{|%s|postgres_password)[^@\s]{8,}@'''
+severity = "HIGH"
+tags = ["secret", "database"]
+
+[[rules]]
+id = "edxso-redis-uri-with-password"
+description = "Redis connection URI containing a non-placeholder literal password"
+regex = '''redis://:(?!CHANGE_ME|\$\{)[^@\s]{8,}@'''
+severity = "HIGH"
+tags = ["secret", "redis"]
+
+[allowlist]
+description = "Allow safe example templates, test fixtures, and docs placeholders"
+paths = [
+  '''^\.env\.example$''',
+  '''^docs/''',
+  '''^README\.md$''',
+  '''^AI_DISCLOSURE\.md$''',
+  '''^\.github/workflows/security-gates\.md$''',
+]
+regexes = [
+  '''CHANGE_ME_[A-Z0-9_]+''',
+  '''\[PENDING — RUN COMMAND TO POPULATE\]''',
+  '''\$2[aby]\$12\$PLACEHOLDER''',
+]

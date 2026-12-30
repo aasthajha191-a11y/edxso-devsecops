@@ -1,0 +1,90 @@
+groups:
+  # ── Operational Alerts (4 rules) ───────────────────────────────────────────
+  - name: edxso_operational_alerts
+    rules:
+      - alert: ApiHighErrorRate
+        expr: |
+          (
+            sum(rate(edxso_http_requests_total{status_code=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(edxso_http_requests_total[5m])), 0.001)
+          ) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+          category: operational
+        annotations:
+          summary: "API 5xx error rate exceeds 5%"
+          description: "More than 5% of API requests returned HTTP 5xx over the last 5 minutes. Check api logs by request_id and DB/Redis health."
+
+      - alert: ApiHighLatencyP95
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(rate(edxso_http_request_duration_seconds_bucket[5m])) by (le)
+          ) > 1.5
+        for: 3m
+        labels:
+          severity: warning
+          category: operational
+        annotations:
+          summary: "API p95 latency above 1.5s"
+          description: "HTTP p95 response latency exceeded 1.5s for 3 minutes. Investigate DB lock contention, connection pool saturation, or Redis latency."
+
+      - alert: WorkerJobFailureSpike
+        expr: |
+          (
+            sum(rate(edxso_worker_jobs_total{outcome=~"failed|error"}[10m]))
+            /
+            clamp_min(sum(rate(edxso_worker_jobs_total[10m])), 0.001)
+          ) > 0.20
+        for: 5m
+        labels:
+          severity: warning
+          category: operational
+        annotations:
+          summary: "Video worker failure rate exceeds 20%"
+          description: "Over 20% of simulated video generation jobs failed/errored over 10 minutes. Credits remain uncharged; run scripts/reconcile_credits.py --dry-run."
+
+      - alert: ApiDown
+        expr: up{job="edxso-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          category: operational
+        annotations:
+          summary: "EDXSO API scrape target is down"
+          description: "Prometheus cannot scrape api:8000/metrics for 1 minute. Verify container health and restart status."
+
+  # ── Security Alerts (3 rules) ──────────────────────────────────────────────
+  - name: edxso_security_alerts
+    rules:
+      - alert: BruteForceLoginSpike
+        expr: sum(rate(edxso_auth_login_attempts_total{outcome=~"failure|rate_limited"}[5m])) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+          category: security
+        annotations:
+          summary: "Elevated failed/rate-limited login attempts"
+          description: "Login failures or rate-limit blocks exceeded 0.5/sec (30/min). Investigate credential stuffing or brute-force activity in audit_logs."
+
+      - alert: PotentialIdorOrAuthzProbing
+        expr: sum(rate(edxso_authz_denied_total[5m])) > 0.2
+        for: 1m
+        labels:
+          severity: critical
+          category: security
+        annotations:
+          summary: "Repeated authorization / cross-user access denials"
+          description: "Authorization denials (including cross-user job UUID probing / non-admin hitting /api/admin) exceeded threshold. Inspect audit_logs and actor IPs."
+
+      - alert: ApiRateLimitAbuse
+        expr: sum(rate(edxso_rate_limit_hits_total[5m])) > 1.0
+        for: 2m
+        labels:
+          severity: warning
+          category: security
+        annotations:
+          summary: "Sustained API rate-limit rejections"
+          description: "Over 1 req/sec is hitting API rate limits (possible scraping, automated agent extraction, or credit exhaustion attack)."
