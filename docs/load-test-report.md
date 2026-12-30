@@ -21,9 +21,9 @@ Validate that the EDXSO AI Video Ad Generation Studio architecture sustains **50
 ## 2. Test Environment Specifications
 | Parameter | Value |
 | :--- | :--- |
-| Host OS / Architecture | `[PENDING — RUN COMMAND TO POPULATE]` |
-| CPU Cores / RAM | `[PENDING — RUN COMMAND TO POPULATE]` |
-| Docker Desktop / Engine Version | `[PENDING — RUN COMMAND TO POPULATE]` |
+| Host OS / Architecture | `Microsoft Windows 11 Pro 10.0.26300 (64-bit)` *(measured)* |
+| CPU Cores / RAM | `8` logical CPUs, `15.73 GB` host RAM *(measured)* |
+| Docker Desktop / Engine Version | `Docker 29.10.2` (VM: `8 CPUs`, `~1.92 GB` / `2058280960 B` RAM), `Docker Compose v5.8.1` *(measured)* |
 | Stack Commit SHA | `[PENDING — RUN COMMAND TO POPULATE]` |
 | Worker Concurrency | `4` (Celery prefork default in `worker/Dockerfile`) |
 | Simulated Video Render Time | `SIM_MIN_SECONDS=30`, `SIM_MAX_SECONDS=90` |

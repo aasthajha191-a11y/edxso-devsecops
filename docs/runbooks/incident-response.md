@@ -14,7 +14,7 @@ Applies to: **API outage, runaway credit drain / double-billing, suspected IDOR 
   - Prometheus Alerts: `http://localhost:9090/alerts`.
   - Identify offending `request_id`, `job_id`, or `actor_user_id`:
     ```bash
-    docker compose -f infra/docker-compose.yml logs --since 15m api worker | grep "<request_id_or_job_id>"
+    docker compose --env-file .env -f infra/docker-compose.yml logs --since 15m api worker | grep "<request_id_or_job_id>"
     ```
 
 ## 2. Contain (Stop the Bleeding)
@@ -32,15 +32,15 @@ mkdir -p reports/incident-$(date +%Y%m%d-%H%M)
 OUT=reports/incident-$(date +%Y%m%d-%H%M)
 
 # Export container logs (JSON with request_id / job_id)
-docker compose -f infra/docker-compose.yml logs --no-color > "$OUT/compose-logs.txt"
+docker compose --env-file .env -f infra/docker-compose.yml logs --no-color > "$OUT/compose-logs.txt"
 
 # Capture read-only credit audit BEFORE running --apply
-docker compose -f infra/docker-compose.yml exec -T \
+docker compose --env-file .env -f infra/docker-compose.yml exec -T \
   -e ADMIN_DATABASE_URL="postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}" \
   api python - < scripts/reconcile_credits.py > "$OUT/reconcile-dryrun.txt"
 
 # Snapshot recent audit_logs
-docker compose -f infra/docker-compose.yml exec -T postgres \
+docker compose --env-file .env -f infra/docker-compose.yml exec -T postgres \
   psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
   -c "\copy (SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 5000) TO STDOUT CSV HEADER" \
   > "$OUT/audit_logs_snapshot.csv"
@@ -53,7 +53,7 @@ Record UTC timestamps, hashes of exported evidence files (`sha256sum`), and affe
    ```bash
    # Review dry-run output first!
    # Then apply idempotent healing:
-   docker compose -f infra/docker-compose.yml exec -T \
+   docker compose --env-file .env -f infra/docker-compose.yml exec -T \
      -e ADMIN_DATABASE_URL="postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}" \
      api python - --apply < scripts/reconcile_credits.py
    ```

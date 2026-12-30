@@ -27,7 +27,8 @@ Because all client-side JavaScript is shipped directly to untrusted browsers, as
 - [x] **Source maps blocked:** Nginx returns `404` for `*.map`.
 - [x] **DOM XSS hygiene:** `app.js` uses `textContent` and `createElement` exclusively — zero `innerHTML` or `eval`.
 - [x] **Strict CSP:** `default-src 'self'; script-src 'self'; base-uri 'none'; frame-ancestors 'none'`.
-- [ ] **Live browser console CSP & header verification:** `[PENDING — RUN COMMAND TO POPULATE]` (capture `curl -sI http://localhost:8080` and browser DevTools Network/Console check).
+- [x] **Static bundle audit executed (`Select-String` on `web/public/*`):** Confirmed **0** occurrences of `localhost`, `127.0.0.1`, `8000`, `8080`, `secret`, `apikey`, `api_key`, or PEM key headers. Only `sessionStorage` JWT key name (`edxso_session_token`) and HTML password form inputs appear.
+- [ ] **Live browser console CSP & header verification:** `[PENDING — RUN COMMAND TO POPULATE]` (capture `curl -sI http://localhost:8080` and browser DevTools Network/Console check once Docker Desktop Linux engine is running).
 
 ---
 

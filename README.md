@@ -18,14 +18,14 @@ This repository demonstrates end-to-end DevSecOps engineering across eight layer
 # 1. Configure environment (replace all CHANGE_ME_* values with strong random values)
 cp .env.example .env
 
-# 2. Build and start the full stack
-docker compose -f infra/docker-compose.yml up -d --build
+# 2. Build and start the full stack (pass --env-file .env from repo root)
+docker compose --env-file .env -f infra/docker-compose.yml up -d --build
 
 # 3. Verify container health
-docker compose -f infra/docker-compose.yml ps
+docker compose --env-file .env -f infra/docker-compose.yml ps
 
 # 4. Populate synthetic dev password hashes from .env (user_a, user_b, admin)
-docker compose -f infra/docker-compose.yml exec -T \
+docker compose --env-file .env -f infra/docker-compose.yml exec -T \
   -e ADMIN_DATABASE_URL="postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}" \
   api python - < scripts/seed_dev_users.py
 ```

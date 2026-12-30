@@ -470,6 +470,16 @@ def get_me(user: AuthenticatedUser = Depends(get_current_user)) -> UserProfile:
     )
 
 
+@app.get("/api/credits")
+def get_credits_summary(user: AuthenticatedUser = Depends(get_current_user)) -> dict[str, int]:
+    profile = get_me(user)
+    return {
+        "credit_balance": profile.credit_balance,
+        "reserved_credits": profile.reserved_credits,
+        "available_credits": profile.available_credits,
+    }
+
+
 @app.get("/api/credits/ledger", response_model=list[LedgerEntryResponse])
 def get_credit_ledger(
     limit: int = Query(default=25, ge=1, le=50),
